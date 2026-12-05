@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="اكتشف ثيم Velora لمنصة سلة وتصفّح صور وأوصاف أقسام الصفحة الرئيسية.">
+  <title>Velora | دليل الثيم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #131711;
+      --surface: #1d231a;
+      --line: #394334;
+      --text: #f5f6ec;
+      --muted: #c0c9b9;
+      --accent: #dfedae;
+      --gutter: clamp(1rem, 4vw, 4rem);
+      font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+    body { margin: 0; background: var(--background); color: var(--text); }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+    .shell { width: min(100% - 2 * var(--gutter), 88rem); margin-inline: auto; }
+
+    .site-header {
+      background: var(--background);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner, .footer-inner {
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .wordmark {
+      font-family: Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -.07em;
+      direction: ltr;
+    }
+
+    .header-link, .footer-link { color: var(--accent); font-weight: 600; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      min-height: clamp(28rem, 48vw, 39rem);
+      isolation: isolate;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(2.8rem, 6vw, 6rem) var(--gutter);
+      padding-inline-start: max(var(--gutter), calc((100vw - 88rem) / 2));
+      background: #1b2418;
+    }
+
+    .eyebrow { color: var(--accent); font-size: .95rem; font-weight: 600; }
+    .hero h1 {
+      margin-block: .6rem 1.1rem;
+      font-size: clamp(2.75rem, 5vw, 6.25rem);
+      font-weight: 600;
+      letter-spacing: -.04em;
+      line-height: 1.09;
+    }
+    .hero h1 span { display: block; color: var(--accent); }
+    .hero p:not(.eyebrow) { max-width: 35ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.22rem); line-height: 1.85; }
+
+    .hero-media {
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 30% 35%, #a7aa7d, #505a3e 55%, #242b20);
+    }
+    .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 28% center; }
+    .hero-media img[hidden] { display: none; }
+    .hero-link {
+      display: inline-flex;
+      gap: 1rem;
+      align-items: center;
+      margin-block-start: 1.85rem;
+      padding: .72rem 1.15rem;
+      border-radius: 3rem;
+      background: var(--accent);
+      color: #202816;
+      font-weight: 700;
+      transition: background-color .2s;
+    }
+    .hero-link:hover { background-color: #f3facf; }
+
+    .section-nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #151a13;
+      border-block: 1px solid var(--line);
+    }
+    .section-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .4rem clamp(.9rem, 3vw, 2.5rem);
+      margin-block: 0;
+      padding: .65rem 0;
+      list-style: none;
+    }
+    .section-nav a {
+      display: block;
+      border-block-end: 2px solid transparent;
+      padding: .25rem 0;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 500;
+    }
+    .section-nav a:hover, .section-nav a[aria-current="location"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .collection { padding-block: clamp(3.25rem, 7.5vw, 7.75rem); }
+    .collection + .collection { border-block-start: 1px solid var(--line); }
+    .section-heading { max-width: 48rem; margin-block-end: clamp(1.35rem, 3.4vw, 2.75rem); }
+    .section-heading h2 { margin-block: .25rem .7rem; font-size: clamp(2.05rem, 4vw, 4.3rem); line-height: 1.18; font-weight: 600; }
+    .section-heading p:last-child { color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.18rem); line-height: 1.7; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.6vw, 2.125rem); }
+    .card { overflow: hidden; padding: clamp(.5rem, 1vw, .85rem); background: var(--surface); border: 1px solid var(--line); border-radius: 1.15rem; }
+    .preview {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 16 / 9;
+      border-radius: .65rem;
+      overflow: hidden;
+      background: #ecece1;
+    }
+    .preview img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    .preview.is-unavailable {
+      background: repeating-linear-gradient(135deg, #263124 0 1px, #20291e 1px 15px);
+      color: var(--muted);
+    }
+    .card-copy { padding: clamp(.85rem, 2.1vw, 1.55rem); }
+    .card-copy h3 { margin-block-end: .45rem; font-size: clamp(1.25rem, 2.4vw, 1.85rem); line-height: 1.3; font-weight: 600; }
+    .card-copy p { font-size: 1rem; line-height: 1.85; color: var(--muted); }
+    .card { position: relative; transition: border-color .25s, background-color .25s; }
+    .card:has(.card-open):is(:hover, :focus-within) { border-color: var(--accent); background-color: #263022; }
+    .card .preview img { transition: transform .55s cubic-bezier(.2,.7,.25,1); }
+    .card:has(.card-open):hover .preview img { transform: scale(1.045); }
+    .card-open {
+      margin-block-start: .9rem;
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card-open::after { content: ""; position: absolute; inset: 0; border-radius: 1.15rem; }
+    .card-open:focus-visible { outline: 2px solid var(--accent); outline-offset: .35rem; }
+    .card-open span { display: inline-block; margin-inline-start: .4rem; }
+
+    html:has(.component-dialog[open]) { overflow: hidden; }
+    .component-dialog {
+      width: min(68rem, 100% - 2rem);
+      max-height: min(54rem, 100dvh - 2rem);
+      padding: 0;
+      border: 1px solid #526044;
+      border-radius: 1.5rem;
+      background: #1a2218;
+      color: var(--text);
+      box-shadow: 0 2rem 6rem #050805b3;
+      overscroll-behavior: contain;
+    }
+    .component-dialog[open] { animation: dialog-in .55s cubic-bezier(.16,1,.3,1) both; }
+    .component-dialog.is-closing { animation: dialog-out .19s ease-in both; pointer-events: none; }
+    .component-dialog::backdrop { background: #080c08c9; backdrop-filter: blur(7px); animation: backdrop-in .35s ease-out both; }
+    .component-dialog.is-closing::backdrop { animation: backdrop-in .19s ease-in reverse both; }
+    .dialog-header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.1rem clamp(1rem, 3vw, 2.15rem);
+      border-block-end: 1px solid var(--line);
+      background: #1a2218;
+    }
+    .dialog-header h2 { font-size: clamp(1.25rem, 3vw, 2rem); line-height: 1.25; }
+    .dialog-close {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 2.65rem;
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      border-radius: 100%;
+      background: #273224;
+      color: var(--accent);
+      font: 1.6rem / 1 system-ui;
+      cursor: pointer;
+    }
+    .dialog-close:hover { background: var(--accent); color: var(--background); }
+    .dialog-close:focus-visible, .option-group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .dialog-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      align-items: start;
+      gap: clamp(1.2rem, 3vw, 2rem);
+      padding: clamp(1rem, 3vw, 2.15rem);
+    }
+    .dialog-preview h3, .dialog-settings h3 { margin-block: .85rem .45rem; font-size: 1.24rem; }
+    .dialog-settings h3 { margin-block-start: 0; color: var(--accent); }
+    .dialog-preview p, .option-note { color: var(--muted); line-height: 1.7; }
+    .option-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+    .option, .option-group { padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .65rem; background: #20291e; }
+    .option-group summary { cursor: pointer; font-weight: 600; }
+    .option-group .option-list { margin-block-start: .55rem; }
+    .option-name { font-weight: 600; }
+    .option-note { display: block; margin-block-start: .14rem; font-size: .88rem; }
+    .option-choices { display: block; color: var(--accent); margin-block-start: .2rem; font-size: .86rem; }
+
+    @keyframes dialog-in {
+      from { opacity: 0; transform: translateY(2rem) scale(.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes dialog-out { to { opacity: 0; transform: translateY(1rem) scale(.98); } }
+    @keyframes backdrop-in { from { opacity: 0; } }
+    .site-footer { border-block-start: 1px solid var(--line); }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding-block: 3.25rem; }
+      .hero-media { min-height: 0; aspect-ratio: 16 / 9; }
+      .header-inner, .footer-inner { min-height: 3.75rem; }
+      .dialog-body { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .cards { grid-template-columns: 1fr; }
+      .section-nav ul { gap: .1rem 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after, .component-dialog::backdrop { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top" aria-label="Velora، الرئيسية" lang="en">Velora.</a>
+      <a class="header-link" href="#visuals">أقسام الثيم</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">ثيم Velora لمنصة سلة</p>
+        <h1 id="page-title">واجهة تليق <span>بمتجرك</span></h1>
+        <p>اعرض منتجاتك بأسلوب يعكس هوية علامتك. يجمع Velora بين واجهات مرئية للحملات، وعروض تفاعلية للمنتجات، ومساحات لآراء العملاء والمحتوى.</p>
+        <a class="hero-link" href="#visuals">استكشف ٣٦ مكوّنًا <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-media" aria-hidden="true">
+        <img src="https://sleek-theme-demo.myshopify.com/cdn/shop/files/home-hero-parallax-slide-1.webp?v=1794379390&amp;width=1920" alt="" fetchpriority="high" decoding="async">
+      </div>
+    </section>
+
+    <nav class="section-nav" aria-label="التنقل بين أقسام الثيم">
+      <ul class="shell">
+        <li><a href="#visuals">الصور والبانرات</a></li>
+        <li><a href="#catalog">المنتجات والتصنيفات</a></li>
+        <li><a href="#shopping">التسوق التفاعلي</a></li>
+        <li><a href="#stories">الثقة والمحتوى</a></li>
+      </ul>
+    </nav>
+    <div class="shell" id="components">
+      <section class="collection" id="visuals" aria-labelledby="visuals-title">
+        <header class="section-heading" data-reveal>
+          <p class="eyebrow">الصور والبانرات</p>
+          <h2 id="visuals-title">اصنع انطباعًا من أول نظرة</h2>
+          <p>قدّم هوية متجرك، وأطلق حملاتك، ووجّه الزائر إلى ما تريد أن يكتشفه أولًا.</p>
+        </header>
+        <div class="cards">
+          <article class="card" id="hero-slideshow" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/78240f11-2b31-4165-bae4-934532b27d09-original.png" alt="معاينة عرض الشرائح الرئيسي" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>عرض الشرائح الرئيسي</h3>
+              <p>امنح إطلاقاتك ومجموعاتك الجديدة حضورًا قويًا من أول لحظة. اعرض كل حملة في شريحة بصورتها ورسالتها، واربطها بالمنتج الذي تريد أن يصل إليه العميل مباشرة.</p>
+            </div>
+          </article>
+          <article class="card" id="enhanced-slider" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/raed/preview-images/images-slider-enhancement.png?v=1.1" alt="معاينة الصور المتحركة المحسّنة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الصور المتحركة المحسّنة</h3>
+              <p>اجمع العروض والمجموعات الموسمية في معرض بصري واحد يتنقل بين الشرائح. خصّص كل صورة لرسالة واحدة واضحة، واستخدمها لتوجيه الزائر نحو الخطوة التالية في الحملة.</p>
+            </div>
+          </article>
+          <article class="card" id="photos-slider-with-text" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.sa/ZrBEO/MopzhoqpTkDObcKc8Q8n77AuydanfsGXdZO7iinH.jpg" alt="معاينة صور متحركة مع نصوص" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>صور متحركة مع نصوص</h3>
+              <p>حوّل كل شريحة إلى مساحة لسرد قصة مختصرة. اجمع الصورة بعنوان ونص يشرحان فائدة المنتج، واترك للعميل فرصة فهم ما يميّز المجموعة قبل فتح صفحتها.</p>
+            </div>
+          </article>
+          <article class="card" id="feature-showcase" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/a9d1b685-27d1-4761-81ad-1be4ac9dbd8e-original.png" alt="معاينة عرض المميزات التفاعلي" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>عرض المميزات التفاعلي</h3>
+              <p>قدّم مزايا منتجك واحدة تلو الأخرى داخل مساحة تفاعلية. اربط كل ميزة بصورة ووصف مناسبين، ليكتشف العميل التفاصيل التي تهمه من مكان واحد.</p>
+            </div>
+          </article>
+          <article class="card" id="enhanced-square-banners" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/raed/preview-images/square-images.png?v=1.1" alt="معاينة الصور المربعة المحسّنة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الصور المربعة المحسّنة</h3>
+              <p>امنح تصنيفاتك وعروضك مساحة متوازنة ببطاقات بصرية مربعة. صمّم لكل بطاقة صورة واضحة ووجهة محددة حتى يجد العميل المجموعة التي تناسبه بلمسة واحدة.</p>
+            </div>
+          </article>
+          <article class="card" id="image-cards" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/4a877366-a06e-4ae7-a5d2-c2032f776f55-original.png" alt="معاينة بطاقات الصور" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>بطاقات الصور</h3>
+              <p>اعرض حملاتك أو مجموعاتك في بطاقات تمنح كل صورة مساحة كافية للفت الانتباه. اختر شبكة أو شرائح متحركة حسب عدد البطاقات وطريقة التصفح التي تناسب متجرك.</p>
+            </div>
+          </article>
+          <article class="card" id="scrolling-promotion" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/3f10f688-8e41-4ca0-9622-824c7439e5a9-original.png" alt="معاينة الشريط الترويجي المتحرك" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الشريط الترويجي المتحرك</h3>
+              <p>ضع رسائلك القصيرة في شريط متحرك يلفت النظر أثناء التصفح. استخدمه للتذكير بالشحن المجاني أو إطلاق مجموعة أو عرض له موعد محدد، مع التحكم في اتجاه الحركة وسرعتها.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="collection" id="catalog" aria-labelledby="catalog-title">
+        <header class="section-heading" data-reveal>
+          <p class="eyebrow">المنتجات والتصنيفات</p>
+          <h2 id="catalog-title">سهّل اكتشاف مجموعاتك</h2>
+          <p>ضع المنتجات والتصنيفات في مسارات واضحة تقرّب العميل من اختياره.</p>
+        </header>
+        <div class="cards">
+          <article class="card" id="collection-list" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/da932b07-ea3b-4827-809f-7f9ba38bb862-original.png" alt="معاينة قائمة التصنيفات المتحركة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>قائمة التصنيفات المتحركة</h3>
+              <p>اعرض تصنيفات متجرك في بطاقات قابلة للتصفح، مع صور تساعد الزائر على تمييز كل مجموعة بسرعة. ضع الأقسام الأهم في المقدمة ليصل العميل إلى المنتجات المناسبة له في خطوات أقل.</p>
+            </div>
+          </article>
+          <article class="card" id="main-links" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/raed/main-links-with-bg.jpg?v=1.1" alt="معاينة الروابط السريعة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الروابط السريعة</h3>
+              <p>ضع أهم وجهات متجرك في روابط واضحة يسهل الوصول إليها. اختصر الطريق إلى الأكثر مبيعًا أو أحدث العروض، وامنح الزائر نقطة بداية مناسبة من الصفحة الرئيسية.</p>
+            </div>
+          </article>
+          <article class="card" id="shop-by-banner" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/fa7ae67d-7b5e-4aa1-b479-bc40a17a20c9-original.png" alt="معاينة بانرات التسوق حسب التصنيف" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>بانرات التسوق حسب التصنيف</h3>
+              <p>امنح كل تصنيف واجهة مصورة توجه العميل إليه مباشرة. اعرض التصنيفات في شبكة أو شرائح بما يناسب عددها، خصوصًا عندما تكون الصورة جزءًا مهمًا من قرار التسوق.</p>
+            </div>
+          </article>
+          <article class="card" id="featured-products" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/legacy-blocks/products_without_special_product.png" alt="معاينة المنتجات المميزة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>المنتجات المميزة</h3>
+              <p>اختر المنتجات التي تستحق الظهور أولًا ونظّمها في مجموعات يسهل التنقل بينها. استخدم المساحة لتقديم الإصدارات الجديدة أو اختيارات المتجر أو المنتجات الأكثر طلبًا.</p>
+            </div>
+          </article>
+          <article class="card" id="product-tabs" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/b4569d81-03c4-4320-89c2-c12378436657-original.png" alt="معاينة تبويبات المنتجات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>تبويبات المنتجات</h3>
+              <p>اعرض أكثر من مجموعة داخل نفس المساحة بتبويبات واضحة مثل وصل حديثًا والأكثر مبيعًا. ينتقل العميل بين اختياراتك بسهولة ويستكشف ما يناسبه من الصفحة نفسها.</p>
+            </div>
+          </article>
+          <article class="card" id="slider-products-with-header" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/raed/preview-images/slider-products-with-bg.png?v=1.1" alt="معاينة شرائح المنتجات مع خلفية" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>شرائح المنتجات مع خلفية</h3>
+              <p>امنح مجموعة المنتجات هويتها البصرية بخلفية وعنوان يربطانها بالحملة. يتصفح الزائر المنتجات داخل سلايدر، ويمكنه متابعة التسوق عبر رابط عرض المجموعة كاملة.</p>
+            </div>
+          </article>
+          <article class="card" id="sticky-banner-sliders" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/10a38f3f-3490-4a38-bf44-56d65acb35fc-original.png" alt="معاينة بانر مثبت مع شرائح المنتجات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>بانر مثبت مع شرائح المنتجات</h3>
+              <p>أبقِ صورة الحملة حاضرة بجانب شرائح المنتجات على الشاشات الواسعة أثناء التصفح. يجمع السكشن بين رسالة بصرية واضحة ومساحة تستوعب أكثر من مجموعة مرتبطة بها.</p>
+            </div>
+          </article>
+          <article class="card" id="featured-products-special-product" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/legacy-blocks/products_with_special_product.png" alt="معاينة منتج مميز مع مجموعة منتجات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>منتج مميز مع مجموعة منتجات</h3>
+              <p>ضع منتجًا رئيسيًا في مركز الاهتمام وقدّم حوله مجموعة تكمل فكرته. يناسب هذا السكشن إبراز إصدار جديد أو تقديم منتج أساسي إلى جانب خيارات مرتبطة به.</p>
+            </div>
+          </article>
+          <article class="card" id="featured-products-special-offer" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/legacy-blocks/special_offer_with_products.png" alt="معاينة عرض خاص مع مجموعة منتجات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>عرض خاص مع مجموعة منتجات</h3>
+              <p>اجعل العرض الرئيسي نقطة البداية وأحطْه بمنتجات تستحق الاكتشاف في نفس الزيارة. استخدمه للحملات الموسمية وتقديم اختيارات مرتبطة بالعرض داخل المساحة نفسها.</p>
+            </div>
+          </article>
+          <article class="card" id="variant-explorer" data-reveal>
+            <div class="preview">
+              <img src="https://sleek-theme-demo.myshopify.com/cdn/shop/files/test_1.jpg?v=1794477537&amp;width=960" alt="معاينة مستكشف الدرجات والألوان" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>مستكشف الدرجات والألوان</h3>
+              <p>امنح العميل مساحة لاستكشاف الدرجات ومقارنة مظهرها من خلال بطاقات مرئية. يساعده اختلاف الصور والألوان على حسم اختياره، خصوصًا عندما يكون اللون محور القرار.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="collection" id="shopping" aria-labelledby="shopping-title">
+        <header class="section-heading" data-reveal>
+          <p class="eyebrow">التسوق التفاعلي</p>
+          <h2 id="shopping-title">قرّب العميل من الاختيار</h2>
+          <p>حوّل الفضول إلى تجربة تساعد العميل على اكتشاف المنتج المناسب وفهم طريقة استخدامه.</p>
+        </header>
+        <div class="cards">
+          <article class="card" id="product-quiz" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/3343ac7e-120d-425f-a4ba-308ea176dc9c-original.png" alt="معاينة اختبار اختيار الروتين المناسب" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>اختبار اختيار الروتين المناسب</h3>
+              <p>ابدأ بأسئلة قصيرة تساعد العميل على تحديد احتياجه ثم اعرض له اقتراحات من متجرك حسب إجاباته. تجربة مناسبة عندما تتعدد المنتجات ويحتاج الزائر إلى نقطة بداية واضحة.</p>
+            </div>
+          </article>
+          <article class="card" id="products-bundle" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/07e99909-0a97-4bb1-a25c-6808bcc7ed2d-original.png" alt="معاينة باقة المنتجات التفاعلية" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>باقة المنتجات التفاعلية</h3>
+              <p>قدّم مجموعة منتجات تتكامل معًا في عرض بصري واحد. ساعد العميل على اكتشاف عناصر الباقة وفهم ما يجمعها، سواء كانت روتينًا يوميًا أو مجموعة هدايا.</p>
+            </div>
+          </article>
+          <article class="card" id="bundle-builder" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/d27545a0-36e8-47ca-b920-e2e898b83c3f-original.png" alt="معاينة منشئ الباقات التفاعلي" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>منشئ الباقات التفاعلي</h3>
+              <p>اترك للعميل حرية بناء باقته من المنتجات المحددة، مع متابعة التقدم أثناء الاختيار. حدّد الحد الأدنى والأقصى وأظهر التوفير إذا كنت تقدم خصمًا مرتبطًا بالباقة.</p>
+            </div>
+          </article>
+          <article class="card" id="step-tabs" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/4d68ccaa-1ae1-4ea8-a13e-69e6d141c3fc-original.png" alt="معاينة تبويبات الخطوات التفاعلية" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>تبويبات الخطوات التفاعلية</h3>
+              <p>اشرح روتينًا أو طريقة استخدام بخطوات يتنقل بينها العميل بحسب حاجته. خصّص لكل خطوة نصًا وصورة لتوضيح ما يفعله ومتى يستخدم المنتج.</p>
+            </div>
+          </article>
+          <article class="card" id="step-timeline" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/e6c8dd56-1641-4dd3-a5f0-716d964c08b0-original.png" alt="معاينة الخط الزمني للخطوات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الخط الزمني للخطوات</h3>
+              <p>رتّب مراحل التجربة في تسلسل واضح يسهل متابعته. اعرض ترتيب الاستخدام أو مراحل روتين كامل حتى يتصور العميل ما سيقوم به بعد الشراء.</p>
+            </div>
+          </article>
+          <article class="card" id="detail-list" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/a4a64d06-cf1a-4497-98e8-aa48e1c20798-original.png" alt="معاينة قائمة التفاصيل والمكونات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>قائمة التفاصيل والمكونات</h3>
+              <p>ضع المكونات أو الخامات أو المواصفات الأساسية في قائمة يسهل تصفحها. اختر العناوين التي يبحث عنها العميل وامنحه طريقًا سريعًا إلى التفاصيل التي يحتاجها قبل القرار.</p>
+            </div>
+          </article>
+          <article class="card" id="video-spotlight" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/2d4fbcee-f77e-4b43-904f-1714d4d88044-original.png" alt="معاينة معرض الفيديو التفاعلي" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>معرض الفيديو التفاعلي</h3>
+              <p>دع الفيديو يوضّح ملمس المنتج أو طريقة استخدامه أو تفاصيل يصعب شرحها بصورة ثابتة. اعرض أكثر من مقطع في سلايدر ليشاهد الزائر ما يهمه أثناء تصفح الصفحة.</p>
+            </div>
+          </article>
+          <article class="card" id="shoppable-video" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/15b71371-9699-404b-9288-7d4a945773f5-original.png" alt="معاينة فيديو تفاعلي قابل للتسوق" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>فيديو تفاعلي قابل للتسوق</h3>
+              <p>اعرض المنتج وهو يُستخدم واربطه بالمقطع ليصل إليه المشاهد وهو ما زال يتذكر ما جذبه. مناسب لفيديوهات التجربة السريعة أو تقديم أكثر من طريقة لاستخدام منتجاتك.</p>
+            </div>
+          </article>
+          <article class="card" id="before-you-leave" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/e6f486d1-c29d-4f53-a976-3835297b2023-original.png" alt="معاينة نافذة عرض قبل المغادرة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>نافذة عرض قبل المغادرة</h3>
+              <p>قدّم للزائر سببًا لإكمال رحلته عبر نافذة تجمع كود خصم وترشيحات للمنتجات. اضبط ظهورها وفق توقيت الحملة أو عند محاولة مغادرة الصفحة.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="collection" id="stories" aria-labelledby="stories-title">
+        <header class="section-heading" data-reveal>
+          <p class="eyebrow">الثقة والمحتوى</p>
+          <h2 id="stories-title">امنح العميل أسبابًا للثقة</h2>
+          <p>أجب عن الأسئلة، وشارك تجارب العملاء، واربط المنتجات بقصة المتجر.</p>
+        </header>
+        <div class="cards">
+          <article class="card" id="before-after-testimonials" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/efa51786-fffa-48bc-b289-868626d42db9-original.png" alt="معاينة تجارب العملاء قبل وبعد" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>تجارب العملاء قبل وبعد</h3>
+              <p>اسمح للزائر بمقارنة صور قبل وبعد داخل مساحة تفاعلية، واعرض تجربة العميل بجانبها لتوضيح السياق. استخدمه حين تكون الصور جزءًا أساسيًا من شرح النتيجة.</p>
+            </div>
+          </article>
+          <article class="card" id="testimonials-slider" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/ca17d21c-d843-4596-9dd0-6fe646cb164b-original.png" alt="معاينة سلايدر آراء العملاء" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>سلايدر آراء العملاء</h3>
+              <p>اعرض مجموعة من تجارب العملاء في شرائح يسهل تصفحها. نوّع بين الآراء التي تتحدث عن جودة المنتج وتجربة الاستخدام والخدمة ليجد الزائر إجابات قريبة من أسئلته.</p>
+            </div>
+          </article>
+          <article class="card" id="custom-testimonials" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/raed/preview-images/custom-testimonials.png?v=1.1" alt="معاينة آراء عملاء مخصصة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>آراء عملاء مخصصة</h3>
+              <p>اختر بنفسك الشهادات التي تعبّر عن تجربة التسوق في متجرك. سلّط الضوء على التفاصيل التي يقدّرها عملاؤك مثل جودة التغليف أو سهولة الاستخدام أو التعامل مع فريق الدعم.</p>
+            </div>
+          </article>
+          <article class="card" id="press" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/8cd2260e-1386-4f75-9b69-69dfa57d11e5-original.png" alt="معاينة آراء الصحافة والمجلات" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>آراء الصحافة والمجلات</h3>
+              <p>اعرض اقتباسات مختارة مما نُشر عن علامتك، واربط كل اقتباس بالجهة التي نشرته. يمنح السكشن الزائر فرصة للتعرّف على حضور العلامة من خلال تغطياتها الإعلامية.</p>
+            </div>
+          </article>
+          <article class="card" id="brands" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.salla.network/images/themes/raed/preview-images/brands.png?v=1.1" alt="معاينة الماركات التجارية" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الماركات التجارية</h3>
+              <p>اعرض شعارات العلامات التي يوفرها متجرك في مكان واحد. يميّز الزائر الأسماء التي يعرفها بسرعة، ويسهل عليه اكتشاف علامات أخرى ضمن تشكيلتك.</p>
+            </div>
+          </article>
+          <article class="card" id="badges-with-text" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/a2f43c11-d545-42fc-85f8-7ebae344bb78-original.png" alt="معاينة شارات الثقة مع نص" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>شارات الثقة مع نص</h3>
+              <p>أبرز المزايا التي تهم العميل قبل الدفع، مثل سياسة الاستبدال أو خيارات الشحن أو طرق الدفع. تجمع كل شارة رمزًا ورسالة قصيرة يسهل فهمها أثناء التصفح.</p>
+            </div>
+          </article>
+          <article class="card" id="columns-with-images" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/1f8d94db-89c8-4dcc-967f-b21e4f68bca0-original.png" alt="معاينة أعمدة الإحصائيات والصور" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>أعمدة الإحصائيات والصور</h3>
+              <p>حوّل أرقام متجرك إلى نقاط يسهل قراءتها داخل أعمدة تجمع الرقم والصورة والسياق. استخدم أرقامًا موثقة لتوضيح حجم الخبرة أو عدد العملاء أو إنجازات العلامة.</p>
+            </div>
+          </article>
+          <article class="card" id="accordion-with-text" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/d2dd2d7e-724e-45bf-acbb-1461efe74410-original.png" alt="معاينة الأسئلة الشائعة مع نص جانبي" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>الأسئلة الشائعة مع نص جانبي</h3>
+              <p>ضع إجابات الشحن والاسترجاع والاستخدام في أسئلة قابلة للفتح حسب الحاجة. استخدم النص الجانبي لتقديم سياسة مختصرة أو لتوجيه العميل إلى صفحة فيها تفاصيل أكثر.</p>
+            </div>
+          </article>
+          <article class="card" id="quote-with-image-rows" data-reveal>
+            <div class="preview">
+              <img src="https://cdn.files.salla.network/other/1545788578/c807c19b-b3a1-4a3a-8f8f-baeaa7dc5cd2-original.png" alt="معاينة بطاقة اقتباس مع صفوف المدونة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>بطاقة اقتباس مع صفوف المدونة</h3>
+              <p>ضع رسالة من العلامة أو اقتباسًا بصريًا بجانب صفوف من القصص والمقالات. افتح للزائر طريقًا للتعرّف على ما وراء منتجاتك، من طريقة تطويرها إلى نصائح استخدامها.</p>
+            </div>
+          </article>
+          <article class="card" id="blog" data-reveal>
+            <div class="preview">
+              <img src="https://sleek-theme-demo.myshopify.com/cdn/shop/files/home-17-row-3.jpg?v=1793183232&amp;width=1160" alt="معاينة المدونة" loading="lazy" decoding="async">
+            </div>
+            <div class="card-copy">
+              <h3>المدونة</h3>
+              <p>قرّب مقالاتك من المتسوق باختيار موضوعات تساعده على المقارنة أو الاستخدام أو اكتشاف أفكار جديدة. اجعل الصفحة الرئيسية نقطة دخول للمحتوى الذي يجيب عن أسئلته.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#top" aria-label="Velora، الرئيسية" lang="en">Velora.</a>
+      <a class="footer-link" href="#top">العودة للأعلى <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <dialog class="component-dialog" id="component-dialog" aria-labelledby="component-title">
+    <header class="dialog-header">
+      <h2 id="component-title"></h2>
+      <button class="dialog-close" type="button" aria-label="إغلاق التفاصيل" autofocus>×</button>
+    </header>
+    <div class="dialog-body">
+      <section class="dialog-preview" aria-labelledby="component-purpose">
+        <div class="preview dialog-image"></div>
+        <h3 id="component-purpose">بيعمل إيه؟</h3>
+        <p class="dialog-description"></p>
+      </section>
+      <section class="dialog-settings" aria-labelledby="component-settings">
+        <h3 id="component-settings">خيارات التخصيص</h3>
+        <ul class="option-list dialog-options"></ul>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Settings snapshot generated from twilight.json. -->
+  <script type="application/json" id="component-config">
+  {
+    "enhanced-slider": [{"name":"عرض داخل حاوية","note":"يعرض المعرض بعرض محتوى الصفحة مع زوايا دائرية، بدلاً من امتداده على كامل عرض الشاشة."},{"name":"التنقل التلقائي بين الصور","note":"ينتقل المعرض إلى الصورة التالية تلقائياً كل بضع ثوانٍ. عند إيقافه يتنقل الزائر بالأسهم أو بالسحب."},{"name":"صورة","children":[{"name":"صورة البنر","note":"* المقاس المناسب للصورة هو 900×600 بكسل"},{"name":"فيديو الخلفية (اختياري)","note":"رابط يوتيوب أو رابط ملف فيديو (MP4 أو WebM) يُعرض بدلاً من الصورة كخلفية متحركة بدون صوت. تبقى الصورة ظاهرة حتى يبدأ الفيديو، وتُعرض بدلاً منه للزوار الذين فعّلوا تقليل الحركة."},{"name":"عنوان رئيسي","note":"يتم عرضه على الصورة بحجم بارز جداً، مع إضافة تأثير دخول للنص يضيف لمسة جمالية على معرض الصور."},{"name":"نص إضافي","note":"يتم عرضه على الصورة بحجم أصغر من العنوان الرئيسي، مع إضافة تأثير دخول للنص يضيف لمسة جمالية على معرض الصور."},{"name":"نص الزر (اختياري)","note":"يظهر كزر أسفل النص على الصورة. اتركه فارغاً لإخفاء الزر."},{"name":"رابط الزر","note":"الصفحة التي ينتقل إليها الزائر عند الضغط على الزر.","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"إزالة طبقة التعتم"}]}],
+    "photos-slider-with-text": [{"name":"عرض داخل حاوية","note":"يعرض الصور ضمن عرض محتوى الصفحة من الجهتين، بدلاً من امتداد الشريط إلى حافة الشاشة."},{"name":"التنقل التلقائي بين الصور","note":"ينتقل الشريط إلى الصورة التالية تلقائياً كل بضع ثوانٍ، ويتوقف أثناء تفاعل الزائر معه. عند إيقافه يتنقل الزائر بالأسهم أو بالسحب."},{"name":"صورة","children":[{"name":"صورة البنر","note":"* المقاس المناسب للصورة هو 1200×800 بكسل"},{"name":"فيديو الخلفية (اختياري)","note":"رابط يوتيوب أو رابط ملف فيديو (MP4 أو WebM) يُعرض بدلاً من الصورة كخلفية متحركة بدون صوت. تبقى الصورة ظاهرة حتى يبدأ الفيديو، وتُعرض بدلاً منه للزوار الذين فعّلوا تقليل الحركة."},{"name":"عنوان رئيسي","note":"يتم عرضه في منتصف الصورة بخط بارز."},{"name":"نص إضافي","note":"يتم عرضه أسفل العنوان بحجم أصغر."},{"name":"نص الزر (اختياري)","note":"يظهر كزر أسفل النص على الصورة. اتركه فارغاً لإخفاء الزر."},{"name":"رابط الزر","note":"الصفحة التي ينتقل إليها الزائر عند الضغط على الزر.","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"إزالة طبقة التعتم"}]}],
+    "main-links": [{"name":"العنوان"},{"name":"دمج مع العنصر السابق"},{"name":"عرض أسهم التحرك"},{"name":"عرض روابط التصنيفات","note":"يمكنك تحديد التصنيفات بدل العناصر الخاصة، مع امكانية عرض صورة التصنيف مع العنصر"},{"name":"حدد التصنيفات"},{"name":"رابط","children":[{"name":"أيقونة الرابط","note":"تظهر عند عدم إضافة صورة للرابط"},{"name":"صورة الرابط","note":"تظهر بدل الأيقونة وتملأ الدائرة. المقاس المناسب 200×200 بكسل (صورة مربعة)"},{"name":"عنوان الرابط"},{"name":"الرابط","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "featured-products": [{"name":"تبويبات المنتجات","note":"يمكن إضافة عدة منتجات على شكل مجموعات (تبويبات)، ويمكن للزائر التنقل بينها عن طريق النقر على اسماء التبويبات","children":[{"name":"عنوان التبويب"},{"name":"مجموعة منتجات من:","choices":["تصنيف","الأكثر مبيعا","أحدث المنتجات","منتجات مختارة","الأعلى تقييما","منتجات مع وسم"]},{"name":"المنتجات المختارة"},{"name":"التصنيف"},{"name":"الوسم","note":"اختر وسم المنتجات التي تريد عرضها"}]}],
+    "featured-products-special-offer": [{"name":"المنتج الرئيسي"},{"name":"منتج عليه عرض تخفيض","note":"في حال إختيار منتج، سيتم عرضه بشكل بارز وبجواره بطاقات لأربعة منتجات"},{"name":"تبويبات المنتجات","note":"يمكن إضافة عدة منتجات على شكل مجموعات (تبويبات)، ويمكن للزائر التنقل بينها عن طريق النقر على اسماء التبويبات","children":[{"name":"عنوان التبويب"},{"name":"مجموعة منتجات من:","choices":["تصنيف","الأكثر مبيعا","أحدث المنتجات","منتجات مختارة","الأعلى تقييما","منتجات مع وسم"]},{"name":"المنتجات المختارة"},{"name":"التصنيف"},{"name":"الوسم","note":"اختر وسم المنتجات التي تريد عرضها"}]}],
+    "featured-products-special-product": [{"name":"تبويبات المنتجات","note":"يمكن إضافة عدة منتجات على شكل مجموعات (تبويبات)، ويمكن للزائر التنقل بينها عن طريق النقر على اسماء التبويبات","children":[{"name":"عنوان التبويب"},{"name":"مجموعة منتجات من:","choices":["تصنيف","الأكثر مبيعا","أحدث المنتجات","منتجات مختارة","الأعلى تقييما","منتجات مع وسم"]},{"name":"المنتجات المختارة"},{"name":"التصنيف"},{"name":"الوسم","note":"اختر وسم المنتجات التي تريد عرضها"},{"name":"منتج مميز","note":"في حال إختيار منتج، سيتم عرضه بشكل بارز وبجواره بطاقات لثلاثة منتجات"}]}],
+    "slider-products-with-header": [{"name":"صورة الخلفية","note":"* المقاس المناسب للصورة هو 1233×500 بكسل"},{"name":"عنوان رئيسي"},{"name":"نص توضيحي"},{"name":"منتجات"},{"name":"رابط عرض الكل","note":"عند إختيار رابط فارغ سيتم إخفاء زر 'عرض الكل'","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}],
+    "enhanced-square-banners": [{"name":"قائمة الصور","children":[{"name":"صورة البنر","note":"* المقاس المناسب للصورة هو 640×427 بكسل"},{"name":"الرابط","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"عنوان رئيسي","note":"نص يتم إضافته على الصورة بنمط خط كبير"},{"name":"نص توضيحي","note":"نص يتم إضافته على الصورة بخط أصغر من العنوان الرئيسي"}]}],
+    "brands": [{"name":"العنوان"},{"name":"الماركات التجارية"}],
+    "custom-testimonials": [{"name":"التقييمات","children":[{"name":"اسم العميل"},{"name":"صورة العميل","note":"المقاس المناسب للصورة هو 68*68 بكسل"},{"name":"عدد النجوم"},{"name":"نص التقييم"}]}],
+    "blog": [{"name":"العنوان الرئيسي","note":"يظهر أعلى المقالات. اتركه فارغاً لإخفائه."},{"name":"العنوان الفرعي","note":"يظهر أسفل العنوان الرئيسي بخط أصغر. اتركه فارغاً لإخفائه."},{"name":"لون الخلفية","note":"لون خلفية العنصر خلف المقالات. اللون الرمادي الفاتح هو الافتراضي."},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"مقالات المدونة","note":"اختر المقالات التي تظهر في العنصر، وتُعرض لكل مقالة صورتها وعنوانها ونبذة عنها وتاريخ نشرها وكاتبها."}],
+    "hero-slideshow": [{"name":"التنقل التلقائي بين الشرائح","note":"ينتقل المعرض إلى الشريحة التالية تلقائياً كل 5 ثوانٍ."},{"name":"ارتفاع المعرض","note":"يتحكم في ارتفاع شرائح المعرض بالكامل على سطح المكتب والجوال.","choices":["تلقائي حسب النسبة (Adapt)","صغير (Small)","متوسط (Medium)","كبير (Large)","ارتفاع مخصص (Custom)"]},{"name":"الارتفاع المخصص لسطح المكتب (بكسل)"},{"name":"الارتفاع المخصص للجوال (بكسل)"},{"name":"شريحة","children":[{"name":"نوع الخلفية","choices":["صورة","فيديو","لون خلفية"]},{"name":"صورة الشريحة (سطح المكتب)","note":"المقاس المناسب للصورة هو 1920×900 بكسل"},{"name":"صورة الشريحة (الجوال - اختياري)","note":"صورة مخصصة لشاشات الجوال، وتُستخدم صورة سطح المكتب عند تركها فارغة."},{"name":"رابط الفيديو","note":"رابط يوتيوب أو رابط ملف فيديو (MP4 أو WebM) يُعرض كخلفية متحركة بدون صوت."},{"name":"لون الخلفية"},{"name":"تفعيل طبقة التعتيم","note":"يضيف طبقة شفافة فوق الخلفية لتحسين وضوح النصوص."},{"name":"لون طبقة التعتيم"},{"name":"شفافية طبقة التعتيم (%)"},{"name":"شارة النص العلوي (اختياري)"},{"name":"العنوان الرئيسي"},{"name":"نص الزر (اختياري)"},{"name":"رابط الزر","note":"الصفحة التي ينتقل إليها الزائر عند الضغط على الزر.","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"تخصيص الألوان","note":"تفعيل تخصيص ألوان الشارة والعنوان والزر لهذه الشريحة."},{"name":"لون خلفية الشارة"},{"name":"لون نص الشارة"},{"name":"لون العنوان الرئيسي"},{"name":"لون خلفية الزر"},{"name":"لون نص الزر"},{"name":"مصدر البطاقة المصغرة للمنتج","choices":["منتج من المتجر","منتج مخصص","بدون منتج"]},{"name":"اختر المنتج من المتجر"},{"name":"اسم المنتج المخصص"},{"name":"صورة المنتج المخصص"},{"name":"رابط المنتج المخصص","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."}],
+    "feature-showcase": [{"name":"العنوان الرئيسي للقسم"},{"name":"النص المميز داخل الدائرة"},{"name":"تخصيص ألوان القسم","note":"تفعيل تخصيص ألوان الخلفية والعناوين والأزرار لكامل القسم."},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون العنوان الرئيسي للقسم"},{"name":"لون التمييز والدائرة"},{"name":"لون العنصر النشط في القائمة"},{"name":"لون العنوان الفرعي للمحتوى"},{"name":"لون عنوان المحتوى"},{"name":"لون نص الوصف"},{"name":"لون خلفية الزر والتبويب النشط"},{"name":"لون نص الزر والتبويب النشط"},{"name":"تخطيط الجوال والأجهزة اللوحية","note":"اختر بين عرض العناصر بشكل متتابع أو كتبويبات تفاعلية بنفس تأثير الانتقال.","choices":["عرض متتابع (Stacked)","تبويبات تفاعلية (Tabs)"]},{"name":"عنصر","children":[{"name":"عنوان القائمة"},{"name":"الصورة (نسبة 3:4)"},{"name":"العنوان الفرعي"},{"name":"عنوان المحتوى"},{"name":"الوصف"},{"name":"نص الزر"},{"name":"رابط الزر","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"مصدر البطاقة المصغرة للمنتج","choices":["منتج من المتجر","منتج مخصص","بدون منتج"]},{"name":"اختر المنتج من المتجر"},{"name":"اسم المنتج المخصص"},{"name":"صورة المنتج المخصص"},{"name":"رابط المنتج المخصص","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "collection-list": [{"name":"العنوان الفرعي"},{"name":"العنوان الرئيسي"},{"name":"الوصف"},{"name":"تخصيص ألوان القسم","note":"تفعيل تخصيص ألوان الخلفية والنصوص والبطاقات لهذا القسم."},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون نصوص القسم"},{"name":"لون خلفية البطاقة"},{"name":"لون نص البطاقة"},{"name":"مصدر البطاقات","choices":["بطاقات مخصصة (Custom)","تصنيفات المتجر (Categories)"]},{"name":"حدد التصنيفات"},{"name":"تصنيف","children":[{"name":"صورة التصنيف"},{"name":"اسم التصنيف"},{"name":"عدد المنتجات (نص اختياري)"},{"name":"رابط التصنيف","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "products-bundle": [{"name":"صورة الباقة (سطح المكتب)"},{"name":"صورة الباقة (الجوال - اختياري)"},{"name":"العنوان الفرعي"},{"name":"العنوان الرئيسي"},{"name":"نص زر الإضافة للسلة"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون النصوص"},{"name":"لون خلفية الزر"},{"name":"لون نص الزر"},{"name":"منتج","children":[{"name":"اختر المنتج"},{"name":"الموضع الأفقي للنقطة (%)"},{"name":"الموضع العمودي للنقطة (%)"},{"name":"الموضع الأفقي للجوال (%)"},{"name":"الموضع العمودي للجوال (%)"}]}],
+    "before-after-testimonials": [{"name":"العنوان الرئيسي"},{"name":"النص الفرعي"},{"name":"عرض في سطح المكتب"},{"name":"عرض في الجوال"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون عنوان ونص القسم"},{"name":"لون التمييز واسم العميل"},{"name":"لون خلفية البطاقات"},{"name":"لون نصوص البطاقات"},{"name":"لون خلفية شارة المدة"},{"name":"لون نص شارة المدة"},{"name":"تبويبات النتائج","children":[{"name":"اسم التبويب"},{"name":"صورة التبويب الدائرية"}]},{"name":"بطاقات قبل وبعد","children":[{"name":"رقم التبويب التابع له"},{"name":"صورة قبل"},{"name":"صورة بعد"},{"name":"شارة المدة (مثال: 3 months)"},{"name":"نص الشهادة"},{"name":"اسم العميل"},{"name":"مصدر المنتج","choices":["منتج من المتجر","منتج مخصص","بدون منتج"]},{"name":"اختر المنتج من المتجر"},{"name":"اسم المنتج المخصص"},{"name":"صورة المنتج المخصص"},{"name":"رابط المنتج المخصص","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "press": [{"name":"العنوان الجانبي"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون العنوان الجانبي"},{"name":"لون نص الاقتباس"},{"name":"لون الفاصل والأزرار"},{"name":"اقتباس","children":[{"name":"نص الاقتباس"},{"name":"شعار الجهة / المجلة"},{"name":"اسم الجهة (لإمكانية الوصول)"}]}],
+    "product-quiz": [{"name":"العنوان الفرعي للبداية"},{"name":"العنوان الرئيسي للبداية"},{"name":"وصف البداية"},{"name":"نص زر البدء"},{"name":"صورة البداية 1 (كبيرة)"},{"name":"صورة البداية 2 (علوية)"},{"name":"صورة البداية 3 (سفلية)"},{"name":"عرض خطوة البريد الإلكتروني قبل النتائج"},{"name":"عنوان خطوة البريد"},{"name":"وصف خطوة البريد"},{"name":"كود الخصم"},{"name":"عنوان النتائج"},{"name":"وصف النتائج"},{"name":"منتجات احتياطية للنتائج (اختياري)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية الصندوق"},{"name":"لون النصوص"},{"name":"لون الأزرار"},{"name":"لون نص الأزرار"},{"name":"الأسئلة","children":[{"name":"نص السؤال"},{"name":"نص مساعد"},{"name":"شكل بطاقات الخيارات","choices":["أفقي مع أيقونة","أزرار نصية","عمودي مع صورة"]},{"name":"عدد الأعمدة (سطح المكتب)"},{"name":"عدد الأعمدة (الجوال)"}]},{"name":"خيارات الأسئلة","children":[{"name":"رقم السؤال التابع له"},{"name":"عنوان الخيار"},{"name":"وصف قصير (اختياري)"},{"name":"أيقونة أو صورة الخيار (اختياري)"},{"name":"المنتجات المقترحة لهذا الخيار"}]}],
+    "step-tabs": [{"name":"موضع الصورة على سطح المكتب","choices":["يمين","يسار"]},{"name":"تفعيل التمرير باللمس على الجوال"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية بطاقة الخطوات"},{"name":"لون النصوص والخطوات"},{"name":"لون خلفية الرقم النشط"},{"name":"لون نص الرقم النشط"},{"name":"الخطوات","children":[{"name":"تسمية الخطوة"},{"name":"عنوان الخطوة"},{"name":"وصف الخطوة"},{"name":"صورة الخطوة"},{"name":"منتجات الخطوة"}]}],
+    "step-timeline": [{"name":"عنوان القسم"},{"name":"الصورة"},{"name":"موضع الصورة على سطح المكتب","choices":["يسار","يمين"]},{"name":"تفعيل التمرير باللمس على الجوال"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون الخلفية"},{"name":"لون النصوص والخطوات"},{"name":"لون خلفية الرقم النشط"},{"name":"لون نص الرقم النشط"},{"name":"الخطوات","children":[{"name":"عنوان الخطوة"},{"name":"وصف الخطوة"}]}],
+    "variant-explorer": [{"name":"عنوان القسم"},{"name":"النص التوضيحي"},{"name":"تسمية فلتر الكل"},{"name":"مصدر البيانات","choices":["محتوى مخصص","اختيار منتج من المتجر"]},{"name":"المنتج"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون الخلفية"},{"name":"لون النصوص"},{"name":"لون الزر والفلتر النشط"},{"name":"لون نص الزر النشط"},{"name":"الدرجات / الخيارات","children":[{"name":"المنتج المرتبط"},{"name":"تخصيص الصورة والنص","note":"عند التفعيل يمكنك إدخال اسم ووصف وصورة مخصصة. عند الإيقاف يتم استخدام صورة واسم المنتج تلقائيًا."},{"name":"اسم الدرجة"},{"name":"المجموعة (للفترة)"},{"name":"وصف الدرجة"},{"name":"لون الدرجة"},{"name":"صورة الدرجة"}]}],
+    "testimonials-slider": [{"name":"عنوان القسم"},{"name":"عرض كامل للشاشة (Full Width)","note":"عند التفعيل يمتد القسم بعرض الشاشة بالكامل. عند الإيقاف يلتزم بعرض الحاوية (Container)."},{"name":"إظهار أزرار التنقل"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون خلفية البطاقة"},{"name":"لون النصوص"},{"name":"لون النص الفرعي"},{"name":"التقييمات","children":[{"name":"الصورة (اختياري)"},{"name":"التقييم (من 1 إلى 5)"},{"name":"نص التقييم"},{"name":"اسم العميل"},{"name":"الوصف / الشارة"},{"name":"المنتج المرتبط (اختياري)"}]}],
+    "bundle-builder": [{"name":"عنوان الشريط الجانبي"},{"name":"الحد الأدنى لعدد المنتجات"},{"name":"الحد الأقصى لعدد المنتجات"},{"name":"نسبة الخصم عند اكتمال الباقة (%)"},{"name":"منع تكرار نفس المنتج في الباقة"},{"name":"عدد الأعمدة على سطح المكتب"},{"name":"عدد الأعمدة على الجوال"},{"name":"رسالة قبل الوصول للحد الأدنى"},{"name":"رسالة التشجيع للخصم"},{"name":"رسالة تحقيق الخصم"},{"name":"رسالة اكتمال الباقة"},{"name":"ملاحظة الخصم أسفل الإجمالي"},{"name":"نص زر الإضافة للسلة"},{"name":"عنوان الباقات الجاهزة"},{"name":"منتجات الباقات الجاهزة (السلايدر)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون شريط التقدم"},{"name":"لون خلفية البطاقات"},{"name":"لون النصوص"},{"name":"لون خلفية الأزرار"},{"name":"لون نص الأزرار"},{"name":"شارات المزايا","children":[{"name":"نص الميزة"}]},{"name":"تبويبات المنتجات","children":[{"name":"عنوان التبويب"},{"name":"مصدر المنتجات","choices":["منتجات مختارة","من تصنيف"]},{"name":"منتجات التبويب"},{"name":"التصنيف"},{"name":"الحد الأقصى لعدد المنتجات"}]}],
+    "columns-with-images": [{"name":"العنوان الرئيسي"},{"name":"الملاحظة السفلية (اختياري)"},{"name":"عدد الأعمدة على سطح المكتب"},{"name":"إظهار الفواصل بين الأعمدة"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون النصوص والأرقام"},{"name":"لون الفواصل"},{"name":"عناصر الإحصائيات","children":[{"name":"الصورة الدائرية"},{"name":"الرقم المستهدف للعدّاد"},{"name":"البادئة (اختياري مثل +)"},{"name":"اللاحقة (مثل % أو +)"},{"name":"الوصف"}]}],
+    "video-spotlight": [{"name":"العنوان الرئيسي"},{"name":"عرض كامل للشاشة (Full Width)","note":"عند التفعيل يمتد القسم بعرض الشاشة بالكامل. عند الإيقاف يلتزم بعرض الحاوية (Container)."},{"name":"إظهار أزرار التنقل"},{"name":"تخصيص عدد الشرائح الظاهرة","note":"عند الإيقاف يتم استخدام العرض التلقائي للبطاقة. عند التفعيل يمكنك تحديد عدد الشرائح لكل شاشة."},{"name":"عدد الشرائح الظاهرة على الجوال"},{"name":"عدد الشرائح الظاهرة على التابلت"},{"name":"عدد الشرائح الظاهرة على سطح المكتب"},{"name":"تفعيل التشغيل التلقائي للسلايدر"},{"name":"إيقاف التشغيل التلقائي عند تمرير الماوس"},{"name":"تفعيل تأثير الشريحة الوسطى","note":"تكبير البطاقة النشطة في المنتصف مقارنة بالبطاقات الجانبية."},{"name":"مدة التبديل التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون العنوان"},{"name":"بطاقات الفيديو","children":[{"name":"صورة الغلاف (Poster)"},{"name":"رابط الفيديو (MP4)"},{"name":"المنتج المرتبط بالفيديو"}]}],
+    "accordion-with-text": [{"name":"العنوان الرئيسي"},{"name":"الوصف"},{"name":"نص زر الانتقال (اختياري)"},{"name":"رابط الزر","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"نمط أيقونة الفتح والإغلاق","choices":["زائد / ناقص (+ / −)","سهم للأسفل"]},{"name":"السماح بفتح أكثر من سؤال في نفس الوقت"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون النصوص"},{"name":"لون الفواصل"},{"name":"لون خلفية الزر"},{"name":"لون نص الزر"},{"name":"الأسئلة والأجوبة","children":[{"name":"السؤال"},{"name":"الإجابة"},{"name":"مفتوح افتراضياً"}]}],
+    "quote-with-image-rows": [{"name":"نوع خلفية بطاقة الاقتباس","choices":["صورة (Image)","لون (Color)","فيديو (Video)"]},{"name":"صورة بطاقة الاقتباس"},{"name":"لون خلفية بطاقة الاقتباس"},{"name":"لون نص بطاقة الاقتباس"},{"name":"رابط فيديو بطاقة الاقتباس (MP4 / WebM / YouTube)"},{"name":"نص الاقتباس"},{"name":"التوقيع / الاسم"},{"name":"الصفة / المسمى الوظيفي"},{"name":"تعتيم طبقة الخلفية (%)"},{"name":"مصدر الصفوف الجانبية","choices":["محتوى مخصص (Custom)","مقالات المدونة (Blog)"]},{"name":"مقالات المدونة المختارة"},{"name":"نص زر المقال"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون النصوص"},{"name":"لون خلفية الأزرار"},{"name":"لون نص الأزرار"},{"name":"الصفوف المخصصة","children":[{"name":"الصورة"},{"name":"العنوان"},{"name":"الوصف"},{"name":"نص الزر"},{"name":"الرابط","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "scrolling-promotion": [{"name":"اتجاه الحركة","choices":["لليسار (Left)","لليمين (Right)"]},{"name":"شكل الفاصل","choices":["خط (Line)","نقطة (Dot)","بدون فاصل (None)"]},{"name":"مدة الدورة (بالثواني)"},{"name":"إيقاف مؤقت عند التمرير"},{"name":"إظهار الحدود العلوية والسفلية"},{"name":"تفعيل الألوان المخصصة"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون الخلفية"},{"name":"لون النص"},{"name":"لون الحدود"},{"name":"العناصر","children":[{"name":"النص"},{"name":"صورة أو أيقونة (اختياري)"},{"name":"الرابط (اختياري)","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "sticky-banner-sliders": [{"name":"صورة البطاقة المثبتة (سطح المكتب)"},{"name":"صورة البطاقة المثبتة (الجوال - اختياري)"},{"name":"الوسم العلوي (Pill)"},{"name":"عنوان البطاقة"},{"name":"نص الزر"},{"name":"رابط البطاقة","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"موضع البطاقة المثبتة","choices":["البداية (اليمين بالعربية / اليسار بالإنجليزية)","النهاية (اليسار بالعربية / اليمين بالإنجليزية)"]},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون نص البطاقة"},{"name":"لون خلفية الزر"},{"name":"لون نص الزر"},{"name":"لون عناوين الشرائح"},{"name":"شرائح المنتجات","children":[{"name":"عنوان الشريحة"},{"name":"مصدر المنتجات","choices":["أحدث المنتجات","الأكثر مبيعا","الأعلى تقييما","تصنيف","منتجات مختارة","منتجات مع وسم"]},{"name":"المنتجات المختارة"},{"name":"التصنيف"},{"name":"الوسم"},{"name":"عدد المنتجات"}]}],
+    "badges-with-text": [{"name":"الشارات","children":[{"name":"نص الشارة"},{"name":"إظهار أيقونة الصح"}]},{"name":"العنوان الرئيسي"},{"name":"نص الرابط"},{"name":"الرابط","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون النص والعنوان"},{"name":"لون خلفية الشارة"},{"name":"لون حدود الشارة"},{"name":"لون نص الشارة"},{"name":"لون خلفية الأيقونة"},{"name":"لون الأيقونة"}],
+    "product-tabs": [{"name":"نص الرابط"},{"name":"الرابط","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]},{"name":"عدد المنتجات في كل تبويب"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون التبويب النشط"},{"name":"لون التبويب غير النشط"},{"name":"لون الرابط"},{"name":"تبويبات المنتجات","children":[{"name":"عنوان التبويب"},{"name":"مصدر المنتجات","choices":["أحدث المنتجات","الأكثر مبيعا","الأعلى تقييما","تصنيف","منتجات مختارة","منتجات مع وسم"]},{"name":"المنتجات المختارة"},{"name":"التصنيف"},{"name":"الوسم"}]}],
+    "detail-list": [{"name":"العنوان الرئيسي"},{"name":"عدد الأعمدة في سطح المكتب"},{"name":"نص زر النافذة المنبثقة"},{"name":"عنوان النافذة المنبثقة"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون النص"},{"name":"لون خلفية الزر"},{"name":"لون نص الزر"},{"name":"العناصر","children":[{"name":"الصورة"},{"name":"العنوان"},{"name":"الوصف"}]}],
+    "image-cards": [{"name":"عنوان القسم (اختياري)"},{"name":"طريقة العرض (شبكة / سلايدر)","choices":["شبكة (Grid)","سلايدر (Slider)"]},{"name":"عدد الأعمدة في سطح المكتب"},{"name":"ارتفاع البطاقات على سطح المكتب (بكسل)","note":"اتركه 0 لاستخدام النسبة الافتراضية للصورة، أو حدد ارتفاعاً مخصصاً بالبكسل (مثلاً 480)."},{"name":"ارتفاع البطاقات على الجوال (بكسل)","note":"اتركه 0 لاستخدام النسبة الافتراضية للصورة، أو حدد ارتفاعاً مخصصاً بالبكسل (مثلاً 380)."},{"name":"عرض كامل للشاشة (Full Width)","note":"عند التفعيل يمتد القسم بعرض الشاشة بالكامل. عند الإيقاف يلتزم بعرض الحاوية (Container)."},{"name":"إظهار أزرار التنقل (في وضع السلايدر)"},{"name":"تشغيل تلقائي (في وضع السلايدر)"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة","note":"عند التفعيل، تتجاوز ألوان الوضع الداكن العامة الألوان المخصصة لهذا المكون أثناء تفعيل الوضع الداكن. عند الإيقاف يحتفظ المكون بألوانه المخصصة."},{"name":"لون خلفية القسم"},{"name":"لون عنوان القسم"},{"name":"البطاقات","children":[{"name":"الصورة"},{"name":"العنوان الفرعي (الشارة الزجاجية)"},{"name":"العنوان الرئيسي"},{"name":"نص الزر"},{"name":"الرابط","choices":["منتج","منتجات مع وسم","تصنيف","ماركة تجارية","صفحة تعريفية","مقالة","تصنيف ضمن المدونة","التخفيضات","الماركات التجارية","المدونة","رابط خارجي"]}]}],
+    "shop-by-banner": [{"name":"العنوان الرئيسي"},{"name":"الوصف"},{"name":"طريقة العرض","choices":["شبكة (Grid)","سلايدر (Slider)"]},{"name":"عدد الأعمدة في سطح المكتب"},{"name":"تشغيل تلقائي"},{"name":"مدة الانتقال التلقائي (مللي ثانية)"},{"name":"تخصيص ألوان القسم"},{"name":"تطبيق ألوان الوضع الداكن العامة"},{"name":"لون الخلفية"},{"name":"لون النص"},{"name":"مصدر البطاقات","choices":["عناصر مخصصة","تصنيفات المتجر"]},{"name":"حدد التصنيفات"},{"name":"البطاقات","children":[{"name":"العنوان"},{"name":"الصورة"},{"name":"الرابط"}]}],
+    "shoppable-video": [{"name":"فيديوهات التسوق","children":[{"name":"صورة الغلاف (Poster)"},{"name":"رابط الفيديو (MP4)"},{"name":"المنتج المرتبط بالفيديو"}]}],
+    "before-you-leave": [{"name":"التأخير الزمني للظهور (بالثواني)","note":"عدد الثواني قبل ظهور النافذة تلقائياً للزائر."},{"name":"تفعيل الظهور عند محاولة المغادرة (Exit Intent)","note":"تظهر النافذة عند تحريك المؤشر خارج أعلى الشاشة على سطح المكتب."},{"name":"عرض مرة واحدة في الجلسة"},{"name":"صورة الخلفية للعرض"},{"name":"عنوان العرض"},{"name":"كود الخصم"},{"name":"وصف العرض"},{"name":"لون خلفية البانر (عند عدم وجود صورة)"},{"name":"لون نص البانر"},{"name":"عنوان قسم المنتجات"},{"name":"المنتجات المقترحة"}]
+  }
+  </script>
+  <script>
+    function watchImage(image) {
+      function showFallback() {
+        const frame = image.parentElement;
+        if (!frame) return;
+        image.hidden = true;
+        if (frame.classList.contains("preview")) {
+          frame.classList.add("is-unavailable");
+          frame.textContent = "صورة المعاينة غير متاحة";
+        }
+      }
+      image.addEventListener("error", showFallback, { once: true });
+      if (image.complete && !image.naturalWidth) showFallback();
+    }
+
+    document.querySelectorAll(".preview img, .hero-media img").forEach((image) => {
+      image.parentElement.dataset.source = image.src;
+      watchImage(image);
+    });
+
+    const componentConfig = JSON.parse(document.querySelector("#component-config").textContent);
+    const dialog = document.querySelector("#component-dialog");
+    const closeButton = dialog.querySelector(".dialog-close");
+    const dialogImage = dialog.querySelector(".dialog-image");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let opener;
+
+    function appendText(parent, tag, className, text) {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    function renderOptions(container, fields) {
+      container.replaceChildren();
+      for (const { name, note, choices, children } of fields) {
+        const item = document.createElement("li");
+        item.className = "option";
+        if (children?.length) {
+          const group = document.createElement("details");
+          item.className = "option-group";
+          item.append(group);
+          appendText(group, "summary", "", name);
+          if (note) appendText(group, "span", "option-note", note);
+          const list = document.createElement("ul");
+          list.className = "option-list";
+          renderOptions(list, children);
+          group.append(list);
+        } else {
+          appendText(item, "span", "option-name", name);
+          if (note) appendText(item, "span", "option-note", note);
+          if (choices?.length) appendText(item, "span", "option-choices", choices.join(" · "));
+        }
+        container.append(item);
+      }
+    }
+
+    document.querySelectorAll(".card").forEach((card) => {
+      const copy = card.querySelector(".card-copy");
+      const name = copy.querySelector("h3").textContent;
+      const button = appendText(copy, "button", "card-open", "عرض التفاصيل");
+      button.type = "button";
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-controls", dialog.id);
+      button.setAttribute("aria-label", "عرض تفاصيل " + name);
+      appendText(button, "span", "", "↖").setAttribute("aria-hidden", "true");
+      button.addEventListener("click", () => {
+        opener = button;
+        dialog.querySelector("#component-title").textContent = name;
+        dialog.querySelector(".dialog-description").textContent = copy.querySelector("p").textContent;
+        renderOptions(dialog.querySelector(".dialog-options"), componentConfig[card.id]);
+        dialogImage.classList.remove("is-unavailable");
+        const image = document.createElement("img");
+        image.alt = "معاينة " + name;
+        image.src = card.querySelector(".preview").dataset.source;
+        dialogImage.replaceChildren(image);
+        watchImage(image);
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        closeButton.focus();
+      });
+    });
+
+    function closeDetails() {
+      if (dialog.classList.contains("is-closing")) return;
+      if (motion.matches) {
+        dialog.close();
+      } else {
+        dialog.classList.add("is-closing");
+        const exit = dialog.getAnimations().find((animation) => animation.animationName === "dialog-out");
+        if (exit) exit.finished.then(() => dialog.close(), () => dialog.close());
+        else dialog.close();
+      }
+    }
+
+    closeButton.addEventListener("click", closeDetails);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeDetails();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) closeDetails();
+    });
+    dialog.addEventListener("close", () => {
+      dialog.classList.remove("is-closing");
+      opener?.focus({ preventScroll: true });
+    });
+
+    const sections = [...document.querySelectorAll(".collection")];
+    const navLinks = [...document.querySelectorAll(".section-nav a")];
+    const nav = document.querySelector(".section-nav");
+    let navUpdatePending = false;
+
+    function updateActiveSection() {
+      const threshold = nav.offsetHeight + 120;
+      let active;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > threshold) break;
+        active = section;
+      }
+
+      navLinks.forEach((link) => {
+        if (active && link.hash === "#" + active.id) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      navUpdatePending = false;
+    }
+
+    function scheduleNavUpdate() {
+      if (navUpdatePending) return;
+      navUpdatePending = true;
+      requestAnimationFrame(updateActiveSection);
+    }
+
+    window.addEventListener("scroll", scheduleNavUpdate, { passive: true });
+    window.addEventListener("resize", scheduleNavUpdate);
+    updateActiveSection();
+
+    function reveal(element, delay = 0) {
+      if (motion.matches) return;
+      if (window.gsap) {
+        window.gsap.fromTo(element, { y: 34, opacity: .12 }, {
+          y: 0, opacity: 1, duration: .8, delay: delay / 1000,
+          ease: "power3.out", clearProps: "transform,opacity"
+        });
+      } else {
+        element.animate?.([
+          { transform: "translateY(34px)", opacity: .12 },
+          { transform: "translateY(0)", opacity: 1 }
+        ], { duration: 800, delay, easing: "cubic-bezier(.2,.75,.25,1)", fill: "backwards" });
+      }
+    }
+
+    // Start at paint so the hero animation is visible even if the CDN is slow.
+    document.querySelectorAll(".hero-copy > *").forEach((element, index) => reveal(element, index * 110));
+    const observer = "IntersectionObserver" in window && new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        reveal(entry.target);
+      });
+    }, { threshold: .18 });
+    if (observer) document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+  </script>
+</body>
+</html>
